@@ -1,0 +1,11 @@
+.tools/
+.gradle/
+.idea/
+build/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+.env
+src/main/res/raw/ytdlp
