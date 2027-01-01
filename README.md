@@ -10,13 +10,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Hiro778/arus-downloader/releases/download/v1.1/Arus-1.1-arm64.apk"><img src="https://img.shields.io/badge/Unduh_APK-v1.1-2055dd?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Unduh APK Arus 1.1 untuk Android ARM64"></a>
+  <a href="https://github.com/Hiro778/arus-downloader/releases/download/v1.2/Arus-1.2-arm64.apk"><img src="https://img.shields.io/badge/Unduh_APK-v1.2-2055dd?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Unduh APK Arus 1.2 untuk Android ARM64"></a>
   <br>
-  <a href="https://github.com/Hiro778/arus-downloader/releases/tag/v1.1">Catatan rilis dan SHA-256</a>
+  <a href="https://github.com/Hiro778/arus-downloader/releases/tag/v1.2">Catatan rilis dan SHA-256</a>
 </p>
 
 <p align="center">
-  <a href="build.gradle"><img alt="Versi aplikasi 1.1" src="https://img.shields.io/badge/versi-1.1-2055dd"></a>
+  <a href="build.gradle"><img alt="Versi aplikasi 1.2" src="https://img.shields.io/badge/versi-1.2-2055dd"></a>
   <img alt="Android 10 ke atas" src="https://img.shields.io/badge/Android-10%2B-168358?logo=android&amp;logoColor=white">
   <img alt="ARM64" src="https://img.shields.io/badge/ABI-arm64--v8a-3157aa">
   <a href="https://github.com/Hiro778/arus-downloader/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Hiro778/arus-downloader?style=flat"></a>
@@ -27,6 +27,8 @@
 <p align="center">
   <a href="#cara-pakai">Cara pakai</a> ·
   <a href="#mode-paralel">Mode paralel</a> ·
+  <a href="#membatalkan-unduhan">Pembatalan</a> ·
+  <a href="#spotify">Spotify</a> ·
   <a href="#riwayat">Riwayat</a> ·
   <a href="#membuat-apk">Membuat APK</a> ·
   <a href="#lisensi">Lisensi</a>
@@ -34,9 +36,9 @@
 
 ## Cara pakai
 
-<img src="docs/beranda.png" align="right" width="235" alt="Beranda Arus dengan YouTube dan MP4 terpilih, mode paralel, serta riwayat kosong">
+<img src="docs/beranda.png" align="right" width="235" alt="Beranda Arus 1.1 dengan YouTube dan MP4 terpilih, mode paralel, serta riwayat kosong">
 
-Arus berjalan di perangkat **Android 10 atau lebih baru** dengan prosesor **ARM64**. [Unduh APK Arus 1.1](https://github.com/Hiro778/arus-downloader/releases/download/v1.1/Arus-1.1-arm64.apk), buka file yang diunduh, lalu ketuk **Instal**.
+Arus berjalan di perangkat **Android 10 atau lebih baru** dengan prosesor **ARM64**. [Unduh APK Arus 1.2](https://github.com/Hiro778/arus-downloader/releases/download/v1.2/Arus-1.2-arm64.apk), buka file yang diunduh, lalu ketuk **Instal**.
 
 1. Salin link video dari YouTube atau TikTok.
 2. Buka Arus, pilih platform yang sesuai, lalu ketuk **Tempel**.
@@ -67,6 +69,20 @@ Misalnya, kamu ingin menyimpan **10 video TikTok ke satu folder**.
 4. Ketuk **Unduh sekarang**. Arus memproses hingga tiga link sekaligus. Saat satu proses selesai, link berikutnya mulai diunduh.
 
 Setiap antrean mendapat folder sendiri di `Download/Arus/`. Jika semua link berhasil, folder tersebut berisi 10 file. Untuk platform atau format lain, mulai antrean baru setelah antrean ini selesai.
+
+## Membatalkan unduhan
+
+- Ketuk **Batalkan unduhan** untuk satu link atau tombol **×** di samping link tertentu pada Riwayat.
+- Untuk menghentikan seluruh antrean, ketuk **Batalkan semua** dan konfirmasi. File yang sudah selesai tetap tersimpan.
+- Ketuk entri **Dibatalkan** untuk mengisi ulang link dan pengaturan, lalu ketuk **Unduh sekarang** untuk mencoba lagi.
+
+## Spotify
+
+1. Pilih **Spotify** dan tempel satu link lagu, album, playlist, acara, atau episode.
+2. Ketuk **Buka di Spotify**. Jika aplikasi Spotify belum terpasang, Arus mencoba membuka link di browser.
+3. Di aplikasi Spotify, ketuk **Unduh** untuk menyimpan konten secara offline. Untuk lagu tunggal, tambahkan dulu ke playlist.
+
+Musik memerlukan Premium. Podcast bisa diunduh dengan akun gratis. Spotify mengelola unduhan, pembatalan, dan penyimpanan offline di aplikasinya. Arus tidak mengekspor lagu Spotify ke MP3. Lihat [panduan offline Spotify](https://support.spotify.com/us/article/Listen-offline/).
 
 ## Riwayat
 
@@ -118,7 +134,7 @@ adb install -r -t build/outputs/apk/androidTest/debug/Arus-debug-androidTest.apk
 adb shell am instrument -w id.arus.media.test/id.arus.media.UiCheck
 ```
 
-Tes memeriksa input kosong, platform yang keliru, pilihan MP3, antrean simulasi 10 link, persentase transfer, dan tahap konversi. Hasil yang diharapkan adalah `result=PASS`. Tes tidak mengunduh media dari internet.
+Tes memeriksa pilihan sumber Spotify, pembatalan, input kosong, platform yang keliru, pilihan MP3, antrean simulasi 10 link, persentase transfer, dan tahap konversi. Hasil yang diharapkan adalah `result=PASS`. Tes tidak mengunduh media dari internet.
 
 </details>
 
@@ -128,4 +144,4 @@ Kode asli Arus Downloader menggunakan [lisensi MIT](LICENSE) © 2026 [Hiro778](h
 
 [yt-dlp](https://github.com/yt-dlp/yt-dlp), [youtubedl-android](https://github.com/JunkFood02/youtubedl-android), [FFmpeg](https://ffmpeg.org/) dan komponen pihak ketiga lainnya mengikuti lisensi masing-masing.
 
-Gunakan Arus untuk konten milikmu atau yang diizinkan untuk diunduh. Arus merupakan proyek independen yang tidak berafiliasi dengan YouTube atau TikTok.
+Gunakan Arus untuk konten milikmu atau yang diizinkan untuk diunduh. Arus merupakan proyek independen yang tidak berafiliasi dengan YouTube, TikTok, atau Spotify.
