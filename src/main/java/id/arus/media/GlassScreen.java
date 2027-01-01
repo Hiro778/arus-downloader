@@ -131,6 +131,8 @@ abstract class GlassScreen extends Activity {
             tint.setBounds(0,0,getWidth(),getHeight());tint.draw(c);
         }
     }
+    static final String[] SOURCES={"YouTube","TikTok","Spotify","Instagram"};
+    static final int[] SOURCE_ICONS={R.drawable.youtube,R.drawable.tiktok,R.drawable.spotify,R.drawable.instagram};
     class Segments extends FrameLayout {
         final View thumb;
         final LinearLayout[] tabs;
@@ -138,8 +140,8 @@ abstract class GlassScreen extends Activity {
         int index;
         Segments(boolean source,View.OnClickListener onSelect){
             super(GlassScreen.this);
-            String[] names=source?new String[]{"YouTube","TikTok","Spotify"}:new String[]{"MP4","MP3"};
-            int[] icons=source?new int[]{R.drawable.youtube,R.drawable.tiktok,R.drawable.spotify}
+            String[] names=source?SOURCES:new String[]{"MP4","MP3"};
+            int[] icons=source?SOURCE_ICONS
                               :new int[]{R.drawable.video,R.drawable.music};
             tabs=new LinearLayout[names.length];
             android.content.res.Configuration screen=getResources().getConfiguration();
@@ -153,12 +155,18 @@ abstract class GlassScreen extends Activity {
             addView(choices,new FrameLayout.LayoutParams(MATCH_PARENT,WRAP_CONTENT));
             for(int n=0;n<tabs.length;n++){
                 LinearLayout t=tabs[n]=put(choices,new LinearLayout(GlassScreen.this),0,MATCH_PARENT,1,0);
-                t.setGravity(Gravity.CENTER);t.setMinimumHeight(dp(48));
-                pad(t,2,10);
-                TextView title=put(t,text(names[n],source&&compact?13:14,INK,medium),WRAP_CONTENT,WRAP_CONTENT,0,0);
+                t.setGravity(Gravity.CENTER);t.setMinimumHeight(dp(source?68:48));
+                pad(t,2,source?8:10);
+                TextView title=put(t,text(names[n],source?(compact?11:13):14,INK,medium),WRAP_CONTENT,WRAP_CONTENT,0,0);
                 title.setGravity(Gravity.CENTER);
-                if(!compact){
-                    leading(title,icons[n],source?19:17,source?0:INK);
+                if(source){
+                    title.setCompoundDrawables(null,icon(icons[n],22,0),null,null);
+                    title.setCompoundDrawablePadding(dp(4));
+                    title.setSingleLine(true);
+                    title.setAutoSizeTextTypeUniformWithConfiguration(10,compact?12:13,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+                    t.setContentDescription(names[n]);
+                }else if(!compact){
+                    leading(title,icons[n],17,INK);
                     title.setCompoundDrawablePadding(dp(5));
                 }
                 int slot=n;

@@ -21,6 +21,7 @@ public class Main extends GlassScreen {
     static final String[] VIDEO={"Terbaik","2160p","1440p","1080p","720p","480p","360p"};
     static final String[] AUDIO={"320 kbps","256 kbps","192 kbps","128 kbps","96 kbps"};
     int videoIndex=0,audioIndex=2;
+    final String spotifyGuide="Unduh di aplikasi Spotify. Album dan playlist perlu Premium. Untuk satu lagu, masukkan ke playlist dulu. Podcast bisa diunduh gratis.";
     Segments source,format;
     Switch parallel;
     EditText input;
@@ -32,7 +33,8 @@ public class Main extends GlassScreen {
     final SharedPreferences.OnSharedPreferenceChangeListener changed=(p,k)->render();
     String selected(){return format.index==1?AUDIO[audioIndex]:VIDEO[videoIndex];}
     boolean spotify(){return source.index==2;}
-    String platform(){return spotify()?"Spotify":source.index==1?"TikTok":"YouTube";}
+    boolean instagram(){return source.index==3;}
+    String platform(){return SOURCES[source.index];}
 
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
@@ -98,7 +100,7 @@ public class Main extends GlassScreen {
         parallel.setOnCheckedChangeListener((v,on)->hint());
         tap(caption,12,v->parallel.toggle());
 
-        offline=add(links,text("Unduh di aplikasi Spotify. Album dan playlist perlu Premium. Untuk satu lagu, masukkan ke playlist dulu. Podcast bisa diunduh gratis.",14,SUB,null),12);
+        offline=add(links,text(spotifyGuide,14,SUB,null),12);
         offline.setLineSpacing(dp(3),1);
         pad(offline,5,4);
         options=new Glass(16);
@@ -172,7 +174,9 @@ public class Main extends GlassScreen {
     void mode(){
         multi.setVisibility(spotify()?View.GONE:View.VISIBLE);
         options.setVisibility(spotify()?View.GONE:View.VISIBLE);
-        offline.setVisibility(spotify()?View.VISIBLE:View.GONE);
+        offline.setVisibility(spotify()||instagram()?View.VISIBLE:View.GONE);
+        if(instagram())offline.setText("Gunakan link Reel atau postingan video publik. Untuk carousel, pilih slide video sebelum menyalin link.");
+        if(spotify())offline.setText(spotifyGuide);
         hint();
         if(!Downloads.active)idleAction();
     }
@@ -204,8 +208,8 @@ public class Main extends GlassScreen {
     }
     void problem(String msg){error.setText(msg);error.setVisibility(View.VISIBLE);}
     void about(){
-        new AlertDialog.Builder(this).setTitle("Arus 1.2")
-            .setMessage("File YouTube dan TikTok disimpan di Download/Arus. Unduhan Spotify dikelola di aplikasi Spotify. Setiap antrean punya folder sendiri.\n\nKualitas mengikuti sumber. Arus memilih video tanpa watermark jika tersedia.\n\nUnduh hanya konten milikmu atau yang diizinkan.")
+        new AlertDialog.Builder(this).setTitle("Arus 1.3")
+            .setMessage("File YouTube, TikTok, dan Instagram disimpan di Download/Arus. Unduhan Spotify dikelola di aplikasi Spotify. Setiap antrean punya folder sendiri.\n\nKualitas mengikuti sumber. Arus memilih video tanpa watermark jika tersedia.\n\nUnduh hanya konten milikmu atau yang diizinkan.")
             .setPositiveButton("Tutup",null).show();
     }
     void qualities(){
@@ -265,6 +269,13 @@ public class Main extends GlassScreen {
         if(!parallel.isChecked()&&links.length>1){problem("Aktifkan mode paralel untuk beberapa link.");return;}
         for(int n=0;n<links.length;n++){
             String s=links[n];
+            if(instagram()){
+                if(Instagram.parse(s)==null){
+                    problem("Link ke-"+(n+1)+" harus berupa Reel atau postingan video Instagram.");
+                    return;
+                }
+                continue;
+            }
             Uri u=Uri.parse(s);
             String h="."+String.valueOf(u.getHost()).toLowerCase(Locale.ROOT);
             if(!"https".equals(u.getScheme())||u.getUserInfo()!=null||s.contains("\\")||
@@ -364,14 +375,15 @@ public class Main extends GlassScreen {
         String folder=item.optString("folder"),url=item.optString("url"),uri=item.optString("uri");
         String state=item.optString("status"),name=item.optString("name");
         boolean pending=Downloads.active&&index>=Downloads.first&&state.equals("Menunggu");
-        boolean audio=folder.contains("-MP3-"),tt=folder.startsWith("TikTok");
+        boolean audio=folder.contains("-MP3-");
+        int platform=folder.startsWith("Instagram-")?3:folder.startsWith("TikTok-")?1:0;
         boolean success=!uri.isEmpty();
         if(list.getChildCount()>0)divider(list,1);
         LinearLayout line=row(list,0);
         pad(line,0,12);
         ImageView badge=put(line,new ImageView(this),38,38,0,0);
         badge.setBackground(shape(14,0xbbffffff,0));
-        badge.setImageResource(tt?R.drawable.tiktok:R.drawable.youtube);pad(badge,8,8);
+        badge.setImageResource(SOURCE_ICONS[platform]);pad(badge,8,8);
         LinearLayout body=put(line,new LinearLayout(this),0,WRAP_CONTENT,1,0);
         body.setOrientation(LinearLayout.VERTICAL);pad(body,10,0);
         TextView title=add(body,text(name.isEmpty()?url:name.replace('_',' '),15,INK,medium),0);
@@ -390,7 +402,7 @@ public class Main extends GlassScreen {
                     try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(uri)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));}
                     catch(Exception e){Toast.makeText(this,"File tidak bisa dibuka",Toast.LENGTH_SHORT).show();}
                 }else{
-                    source.select(tt?1:0);format.select(audio?1:0);parallel.setChecked(false);
+                    source.select(platform);format.select(audio?1:0);parallel.setChecked(false);
                     int q=Arrays.asList(audio?AUDIO:VIDEO).indexOf(item.optString("quality"));
                     if(q>=0){if(audio)audioIndex=q;else videoIndex=q;}
                     quality.setText(selected());mode();input.setText(url);

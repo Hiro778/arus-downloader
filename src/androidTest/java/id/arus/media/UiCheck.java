@@ -31,6 +31,12 @@ public class UiCheck extends Instrumentation {
                 m.input.setText("https://open.spotify.com.fake.example/track/invalid");
                 m.start();
                 require(m.error.getVisibility()==View.VISIBLE,"Spotify validation");
+                m.source.tabs[3].performClick();
+                require(m.platform().equals("Instagram")&&m.options.getVisibility()==View.VISIBLE
+                        &&m.multi.getVisibility()==View.VISIBLE,"Instagram controls");
+                m.input.setText("https://www.instagram.com/akun/");
+                m.start();
+                require(m.error.getVisibility()==View.VISIBLE,"reject profile");
                 m.source.tabs[1].performClick();
                 m.format.tabs[1].performClick();
                 m.parallel.setChecked(true);

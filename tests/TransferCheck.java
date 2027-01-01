@@ -29,6 +29,17 @@ public class TransferCheck {
                 "https://spotify.link/one https://spotify.link/two","https://spotify.link:3456/abc"}){
             check(Spotify.link(invalid)==null,"invalid link "+invalid);
         }
+        Instagram reel=Instagram.parse("https://www.instagram.com/reel/A_2-cD/?igsh=abc");
+        check(reel.link.equals("https://www.instagram.com/reel/A_2-cD/"),"reel URL");
+        check(Instagram.parse("https://instagram.com/creator/reels/Ab12/")!=null,"username reel");
+        check(Instagram.parse("https://instagram.com/p/Ab12/?igsh=test&img_index=3").index.equals("3"),"carousel selection");
+        check(Instagram.parse("https://www.instagram.com/share/reel/AB_12/").share,"share link");
+        check(Instagram.parse("https://m.instagram.com/tv/Ab12/")!=null,"legacy video");
+        for(String invalid:new String[]{"https://www.instagram.com/username/","https://instagram.com/reels/audio/123/",
+                "https://instagram.com.evil.example/reel/code","https://instagram.com@fake.example/p/code",
+                "https://www.instagram.com/stories/username/123","http://instagram.com/p/foo"}){
+            check(Instagram.parse(invalid)==null,"reject "+invalid);
+        }
         Transfer[] tasks=new Transfer[10];
         for(int i=0;i<tasks.length;i++)tasks[i]=new Transfer();
         for(int i=0;i<3;i++)tasks[i].beginProcess();
@@ -57,6 +68,6 @@ public class TransferCheck {
         check(!tasks[0].cancelled(),"completed file retained");
         for(int i=1;i<10;i++)mustCancel(tasks[i]::check);
         mustCancel(tasks[2]::beginPublish);
-        System.out.println("PASS - Spotify links, queue, single, bulk, copy and final commit");
+        System.out.println("PASS - Instagram and Spotify links, queue, single, bulk, copy and final commit");
     }
 }
