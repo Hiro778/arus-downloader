@@ -25,6 +25,12 @@ public class UiCheck extends Instrumentation {
             });
             shot("home");
             runOnMainSync(()->{
+                m.source.tabs[2].performClick();
+                require(m.spotify()&&m.options.getVisibility()==View.GONE&&
+                        m.go.getText().toString().equals("Buka di Spotify"),"Spotify handoff");
+                m.input.setText("https://open.spotify.com.fake.example/track/invalid");
+                m.start();
+                require(m.error.getVisibility()==View.VISIBLE,"Spotify validation");
                 m.source.tabs[1].performClick();
                 m.format.tabs[1].performClick();
                 m.parallel.setChecked(true);
@@ -34,9 +40,9 @@ public class UiCheck extends Instrumentation {
                 require(m.error.getVisibility()==View.VISIBLE,"platform mismatch");
                 StringBuilder urls=new StringBuilder();
                 JSONArray array=new JSONArray();
-                Downloads.batch=new Downloads.Transfer[10];
+                Downloads.batch=new Transfer[10];
                 for(int i=0;i<10;i++){
-                    Downloads.batch[i]=new Downloads.Transfer();
+                    Downloads.batch[i]=new Transfer();
                     String url="https://vt.tiktok.com/contoh"+(i+1)+"/";
                     if(i>0)urls.append('\n');
                     urls.append(url);
@@ -58,6 +64,13 @@ public class UiCheck extends Instrumentation {
             Thread.sleep(480);
             runOnMainSync(()->m.scroll.scrollTo(0,m.action.getTop()-m.dp(16)));
             shot("batch");
+            runOnMainSync(()->{
+                m.live.get(0).cancel.performClick();
+                require(Downloads.batch[0].cancelled()&&!Downloads.batch[1].cancelled(),"single cancellation");
+                Downloads.cancelAll();
+                for(Transfer t:Downloads.batch)require(t.cancelled(),"batch cancellation");
+                Downloads.active=false;
+            });
             result.putString("result","PASS");
             finish(Activity.RESULT_OK,result);
         }catch(Throwable e){

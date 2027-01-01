@@ -133,11 +133,17 @@ abstract class GlassScreen extends Activity {
     }
     class Segments extends FrameLayout {
         final View thumb;
-        final LinearLayout[] tabs=new LinearLayout[2];
+        final LinearLayout[] tabs;
         final int inset=dp(4);
-        boolean right;
-        Segments(String a,String b,int i,int j,boolean source,View.OnClickListener onSelect){
+        int index;
+        Segments(boolean source,View.OnClickListener onSelect){
             super(GlassScreen.this);
+            String[] names=source?new String[]{"YouTube","TikTok","Spotify"}:new String[]{"MP4","MP3"};
+            int[] icons=source?new int[]{R.drawable.youtube,R.drawable.tiktok,R.drawable.spotify}
+                              :new int[]{R.drawable.video,R.drawable.music};
+            tabs=new LinearLayout[names.length];
+            android.content.res.Configuration screen=getResources().getConfiguration();
+            boolean compact=screen.screenWidthDp<386||screen.fontScale>1.05f;
             setBackground(shape(25,0x1e183872,0x22ffffff));
             thumb=new View(GlassScreen.this);
             surface(thumb,22,0xfaffffff);
@@ -145,33 +151,37 @@ abstract class GlassScreen extends Activity {
             LinearLayout choices=new LinearLayout(GlassScreen.this);
             choices.setTranslationZ(dp(6));
             addView(choices,new FrameLayout.LayoutParams(MATCH_PARENT,WRAP_CONTENT));
-            for(int n=0;n<2;n++){
+            for(int n=0;n<tabs.length;n++){
                 LinearLayout t=tabs[n]=put(choices,new LinearLayout(GlassScreen.this),0,MATCH_PARENT,1,0);
                 t.setGravity(Gravity.CENTER);t.setMinimumHeight(dp(48));
                 pad(t,2,10);
-                TextView title=put(t,text(n==0?a:b,source?16:14,INK,medium),WRAP_CONTENT,WRAP_CONTENT,0,0);
+                TextView title=put(t,text(names[n],source&&compact?13:14,INK,medium),WRAP_CONTENT,WRAP_CONTENT,0,0);
                 title.setGravity(Gravity.CENTER);
-                leading(title,n==0?i:j,source?23:17,source?0:INK);
-                tap(t,24,v->{select(v==tabs[1]);onSelect.onClick(v);});
+                if(!compact){
+                    leading(title,icons[n],source?19:17,source?0:INK);
+                    title.setCompoundDrawablePadding(dp(5));
+                }
+                int slot=n;
+                tap(t,24,v->{select(slot);onSelect.onClick(v);});
             }
-            select(false);
+            select(0);
         }
         @Override protected void onMeasure(int w,int h){
             super.onMeasure(w,h);
-            thumb.measure(MeasureSpec.makeMeasureSpec(Math.max(0,getMeasuredWidth()/2-inset*2),MeasureSpec.EXACTLY),
+            thumb.measure(MeasureSpec.makeMeasureSpec(Math.max(0,getMeasuredWidth()/tabs.length-inset*2),MeasureSpec.EXACTLY),
                     MeasureSpec.makeMeasureSpec(Math.max(0,getMeasuredHeight()-inset*2),MeasureSpec.EXACTLY));
         }
         @Override protected void onSizeChanged(int w,int h,int ow,int oh){
-            thumb.animate().cancel();thumb.setTranslationX(inset+(right?w/2f:0));thumb.setTranslationY(inset);
+            thumb.animate().cancel();thumb.setTranslationX(inset+index*(float)w/tabs.length);thumb.setTranslationY(inset);
         }
-        void select(boolean second){
-            right=second;
-            for(int n=0;n<2;n++){
-                boolean selected=second==(n==1);
+        void select(int slot){
+            index=slot;
+            for(int n=0;n<tabs.length;n++){
+                boolean selected=index==n;
                 tabs[n].setSelected(selected);
                 ((TextView)tabs[n].getChildAt(0)).setTextColor(selected?INK:SUB);
             }
-            if(getWidth()>0)thumb.animate().translationX(inset+(right?getWidth()/2f:0))
+            if(getWidth()>0)thumb.animate().translationX(inset+index*(float)getWidth()/tabs.length)
                 .setDuration(ValueAnimator.areAnimatorsEnabled()?235:0).setInterpolator(new PathInterpolator(.2f,0,.1f,1)).start();
         }
     }

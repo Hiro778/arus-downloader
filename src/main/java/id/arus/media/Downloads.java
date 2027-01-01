@@ -20,21 +20,11 @@ public class Downloads extends Service {
     static void save(Context c,JSONArray a){
         c.getSharedPreferences(KEY,0).edit().putString(KEY,a.toString()).apply();
     }
-    // Workers publish only transient transfer information. History keeps final outcomes.
-    static class Transfer {
-        volatile String phase="Menunggu";
-        volatile int percent=-1;
-        void stage(String name){percent=-1;phase=name;}
-        void update(float progress,String line){
-            if(line.startsWith("[download]")){
-                if(line.contains("Destination:"))stage("Mengunduh");
-                else if(line.contains("%") && line.contains(" ETA ")){
-                    phase="Mengunduh";
-                    percent=Math.max(0,Math.min(100,(int)progress));
-                }
-            }else if(line.startsWith("[Merger]"))stage("Menggabungkan");
-            else if(line.startsWith("[ExtractAudio]"))stage("Mengonversi");
-        }
+    static void cancel(Transfer task){
+        task.cancel(id->YoutubeDL.getInstance().destroyProcessById(id));
+    }
+    static void cancelAll(){
+        if(active)for(Transfer t:batch)cancel(t);
     }
     static Transfer[] batch=new Transfer[0];
     static int first,done;
@@ -68,20 +58,22 @@ public class Downloads extends Service {
                 File dir=new File(getCacheDir(),folder+"-"+name);
                 String uri="",state="Selesai",title="";
                 try{
+                    task.check();
                     if(!dir.mkdirs())throw new IOException("Folder sementara gagal dibuat");
                     File file=download(url,name,quality,dir,task);
                     title=file.getName();
                     task.stage("Menyimpan");
-                    uri=publish(folder,file);
+                    uri=publish(folder,file,task);
                 }catch(Exception e){
                     String msg=String.valueOf(e.getMessage()).trim();
                     state="Gagal · "+msg.substring(Math.max(0,msg.length()-180));
                 }finally{
+                    task.finish();
                     File[] files=dir.listFiles();
                     if(files!=null)for(File f:files)f.delete();
                     dir.delete();
                 }
-                String result=state,path=uri,filename=title;
+                String result=task.cancelled()?"Dibatalkan":state,path=uri,filename=uri.isEmpty()?"":title;
                 ui.post(()->{
                     if(history!=null){
                         record(index,url,folder,quality,result,path,filename);
@@ -122,16 +114,21 @@ public class Downloads extends Service {
             r.addOption("-f","bv"+filter+"+ba[ext=m4a]/b"+filter);
             r.addOption("--merge-output-format","mp4");
         }
-        engine.execute(r,null,(percent,eta,line)->{
-            task.update(percent,line);
-            return kotlin.Unit.INSTANCE;
-        });
+        task.beginProcess();
+        try{
+            engine.execute(r,task.id,(percent,eta,line)->{
+                task.update(percent,line);
+                return kotlin.Unit.INSTANCE;
+            });
+        }finally{task.endProcess();}
+        task.check();
         String ext=audio?".mp3":".mp4";
         File[] files=dir.listFiles(f->f.isFile()&&f.getName().endsWith(ext)&&f.length()>0);
         if(files==null||files.length!=1)throw new IOException("Format tidak tersedia");
         return files[0];
     }
-    String publish(String folder,File file)throws IOException{
+    String publish(String folder,File file,Transfer task)throws IOException{
+        task.check();
         ContentResolver cr=getContentResolver();
         ContentValues v=new ContentValues();
         v.put("_display_name",file.getName());
@@ -144,12 +141,16 @@ public class Downloads extends Service {
             try(InputStream in=new FileInputStream(file);OutputStream out=cr.openOutputStream(uri)){
                 byte[] buf=new byte[65536];
                 int count;
-                while((count=in.read(buf))!=-1)out.write(buf,0,count);
+                while((count=in.read(buf))!=-1){
+                    task.check();
+                    out.write(buf,0,count);
+                }
             }
+            task.beginPublish();
             v.clear();v.put("is_pending",0);
             if(cr.update(uri,v,null,null)!=1)throw new IOException("Gagal menyelesaikan penyimpanan");
             return uri.toString();
         }catch(Exception e){cr.delete(uri,null,null);throw e;}
     }
-    public void onDestroy(){active=false;history=null;pool.shutdownNow();super.onDestroy();}
+    public void onDestroy(){cancelAll();active=false;history=null;pool.shutdownNow();super.onDestroy();}
 }

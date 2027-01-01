@@ -24,13 +24,15 @@ public class Main extends GlassScreen {
     Segments source,format;
     Switch parallel;
     EditText input;
-    TextView count,quality,go,clear,error;
+    TextView count,quality,go,clear,error,cancelBatch,offline;
+    LinearLayout multi,options;
     LinearLayout list,action;
     ProgressBar busy;
     final ArrayList<LiveRow> live=new ArrayList<>();
     final SharedPreferences.OnSharedPreferenceChangeListener changed=(p,k)->render();
-    String selected(){return format.right?AUDIO[audioIndex]:VIDEO[videoIndex];}
-    String platform(){return source.right?"TikTok":"YouTube";}
+    String selected(){return format.index==1?AUDIO[audioIndex]:VIDEO[videoIndex];}
+    boolean spotify(){return source.index==2;}
+    String platform(){return spotify()?"Spotify":source.index==1?"TikTok":"YouTube";}
 
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
@@ -44,7 +46,7 @@ public class Main extends GlassScreen {
         surface(info,24,0xacffffff);
 
         Glass links=new Glass(24);
-        source=add(links,new Segments("YouTube","TikTok",R.drawable.youtube,R.drawable.tiktok,true,v->hint()),0);
+        source=add(links,new Segments(true,v->mode()),0);
         LinearLayout entry=add(links,new LinearLayout(this),16);
         entry.setOrientation(LinearLayout.VERTICAL);
         entry.setBackground(shape(20,0xbfffffff,0xe6ffffff));
@@ -82,7 +84,7 @@ public class Main extends GlassScreen {
         error=add(links,text("",14,0xff951334,medium),0);
         error.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         pad(error,4,6);
-        LinearLayout multi=row(links,12);
+        multi=row(links,12);
         multi.setMinimumHeight(dp(52));
         LinearLayout caption=put(multi,new LinearLayout(this),0,WRAP_CONTENT,1,0);
         caption.setOrientation(LinearLayout.VERTICAL);pad(caption,4,0);
@@ -96,12 +98,15 @@ public class Main extends GlassScreen {
         parallel.setOnCheckedChangeListener((v,on)->hint());
         tap(caption,12,v->parallel.toggle());
 
-        Glass options=new Glass(16);
+        offline=add(links,text("Unduh di aplikasi Spotify. Album dan playlist perlu Premium. Untuk satu lagu, masukkan ke playlist dulu. Podcast bisa diunduh gratis.",14,SUB,null),12);
+        offline.setLineSpacing(dp(3),1);
+        pad(offline,5,4);
+        options=new Glass(16);
         options.setPadding(dp(20),dp(14),dp(16),dp(8));
         LinearLayout choose=row(options,0);
         label(choose,"Format",16,INK);
         int width=getResources().getConfiguration().screenWidthDp;
-        format=put(choose,new Segments("MP4","MP3",R.drawable.video,R.drawable.music,false,v->{
+        format=put(choose,new Segments(false,v->{
             quality.setText(selected());
             quality.setAlpha(.35f);quality.animate().alpha(1).setDuration(160);
         }),Math.min(224,Math.max(150,width-166)),WRAP_CONTENT,0,0);
@@ -125,6 +130,21 @@ public class Main extends GlassScreen {
         go.setGravity(Gravity.CENTER);
         tap(action,30,v->start());
 
+        cancelBatch=add(page,text("",16,0xffa01632,medium),10);
+        cancelBatch.setGravity(Gravity.CENTER);
+        cancelBatch.setMinimumHeight(dp(48));
+        surface(cancelBatch,24,0xfafbfaff);
+        tap(cancelBatch,24,v->{
+            if(!Downloads.active)return;
+            Transfer[] current=Downloads.batch;
+            if(current.length==1){Downloads.cancel(current[0]);return;}
+            new AlertDialog.Builder(this).setTitle("Batalkan semua unduhan?")
+                .setMessage("Semua link yang sedang diproses dan menunggu akan dibatalkan. File yang sudah selesai tetap tersimpan.")
+                .setPositiveButton("Batalkan semua",(d,i)->{
+                    if(Downloads.batch==current)Downloads.cancelAll();
+                }).setNegativeButton("Lanjutkan",null).show();
+        });
+
         Glass recent=new Glass(24);
         recent.setPadding(dp(20),dp(8),dp(20),dp(12));
         LinearLayout title=row(recent,0);
@@ -140,17 +160,29 @@ public class Main extends GlassScreen {
             }).show());
         list=add(recent,new LinearLayout(this),0);list.setOrientation(LinearLayout.VERTICAL);
         if(state!=null){
-            source.select(state.getBoolean("tt"));format.select(state.getBoolean("audio"));
+            source.select(state.getInt("source"));format.select(state.getInt("format"));
             parallel.setChecked(state.getBoolean("parallel"));
             videoIndex=state.getInt("v");audioIndex=state.getInt("a");
             quality.setText(selected());
             scroll.post(()->scroll.scrollTo(0,state.getInt("scroll")));
         }
         input.setText(state==null?"":state.getString("input"));
+        mode();
+    }
+    void mode(){
+        multi.setVisibility(spotify()?View.GONE:View.VISIBLE);
+        options.setVisibility(spotify()?View.GONE:View.VISIBLE);
+        offline.setVisibility(spotify()?View.VISIBLE:View.GONE);
         hint();
+        if(!Downloads.active)idleAction();
+    }
+    void idleAction(){
+        pad(go,0,0);
+        leading(go,spotify()?R.drawable.open:R.drawable.download,23,WHITE);
+        go.setText(spotify()?"Buka di Spotify":"Unduh sekarang");
     }
     void hint(){
-        input.setHint(parallel.isChecked()?"Satu link "+platform()+" per baris":"Masukkan link "+platform());
+        input.setHint(!spotify()&&parallel.isChecked()?"Satu link "+platform()+" per baris":"Masukkan link "+platform());
         error.setVisibility(View.GONE);
     }
     void divider(LinearLayout parent,int top){
@@ -161,7 +193,7 @@ public class Main extends GlassScreen {
         CharSequence s=clip==null||clip.getItemCount()==0?null:clip.getItemAt(0).getText();
         if(TextUtils.isEmpty(s)){problem("Salin link video dulu.");return;}
         String value=s.toString().trim();
-        if(parallel.isChecked()&&input.length()>0)input.append("\n"+value);
+        if(!spotify()&&parallel.isChecked()&&input.length()>0)input.append("\n"+value);
         else input.setText(value);
         input.setSelection(input.length());
         hideKeyboard();
@@ -172,8 +204,8 @@ public class Main extends GlassScreen {
     }
     void problem(String msg){error.setText(msg);error.setVisibility(View.VISIBLE);}
     void about(){
-        new AlertDialog.Builder(this).setTitle("Arus 1.1")
-            .setMessage("File disimpan di Download/Arus. Setiap antrean punya folder sendiri.\n\nKualitas mengikuti sumber. Arus memilih video tanpa watermark jika tersedia.\n\nUnduh hanya konten milikmu atau yang diizinkan.")
+        new AlertDialog.Builder(this).setTitle("Arus 1.2")
+            .setMessage("File YouTube dan TikTok disimpan di Download/Arus. Unduhan Spotify dikelola di aplikasi Spotify. Setiap antrean punya folder sendiri.\n\nKualitas mengikuti sumber. Arus memilih video tanpa watermark jika tersedia.\n\nUnduh hanya konten milikmu atau yang diizinkan.")
             .setPositiveButton("Tutup",null).show();
     }
     void qualities(){
@@ -183,10 +215,10 @@ public class Main extends GlassScreen {
         body.setOrientation(LinearLayout.VERTICAL);pad(body,22,16);
         surface(body,28,0xf8f1f6ff);
         LinearLayout bar=row(body,0);
-        label(bar,format.right?"Kualitas audio":"Kualitas video",22,INK).setTypeface(bold);
+        label(bar,format.index==1?"Kualitas audio":"Kualitas video",22,INK).setTypeface(bold);
         tool(bar,R.drawable.close,"Tutup",v->sheet.dismiss());
-        add(body,text(format.right?"Bitrate MP3 setelah konversi":"Resolusi terdekat yang tersedia",14,SUB,null),0);
-        String[] items=format.right?AUDIO:VIDEO;
+        add(body,text(format.index==1?"Bitrate MP3 setelah konversi":"Resolusi terdekat yang tersedia",14,SUB,null),0);
+        String[] items=format.index==1?AUDIO:VIDEO;
         for(int n=0;n<items.length;n++){
             int index=n;
             boolean current=items[n].equals(selected());
@@ -198,7 +230,7 @@ public class Main extends GlassScreen {
                 option.setSelected(true);
             }
             tap(option,16,v->{
-                if(format.right)audioIndex=index;else videoIndex=index;
+                if(format.index==1)audioIndex=index;else videoIndex=index;
                 quality.setText(selected());sheet.dismiss();
             });
         }
@@ -211,11 +243,24 @@ public class Main extends GlassScreen {
         sheet.show();
         window.setLayout(Math.min(dp(560),getResources().getDisplayMetrics().widthPixels),WRAP_CONTENT);
     }
+    void openSpotify(String value){
+        String link=Spotify.link(value);
+        if(link==null){problem("Masukkan satu link lagu, album, playlist, atau podcast Spotify.");return;}
+        error.setVisibility(View.GONE);
+        Intent view=new Intent(Intent.ACTION_VIEW,Uri.parse(link));
+        try{
+            startActivity(view.setPackage("com.spotify.music"));
+        }catch(ActivityNotFoundException missing){
+            try{startActivity(view.setPackage(null));}
+            catch(ActivityNotFoundException e){problem("Instal aplikasi Spotify untuk membuka link.");}
+        }
+    }
     void start(){
         if(Downloads.active)return;
         hideKeyboard();
         String value=input.getText().toString().trim();
         if(value.isEmpty()){problem("Tempel link "+platform()+" dulu.");return;}
+        if(spotify()){openSpotify(value);return;}
         String[] links=value.split("\\s+");
         if(!parallel.isChecked()&&links.length>1){problem("Aktifkan mode paralel untuk beberapa link.");return;}
         for(int n=0;n<links.length;n++){
@@ -223,12 +268,12 @@ public class Main extends GlassScreen {
             Uri u=Uri.parse(s);
             String h="."+String.valueOf(u.getHost()).toLowerCase(Locale.ROOT);
             if(!"https".equals(u.getScheme())||u.getUserInfo()!=null||s.contains("\\")||
-                !(source.right?h.endsWith(".tiktok.com"):h.endsWith(".youtube.com")||h.equals(".youtu.be"))){
+                !(source.index==1?h.endsWith(".tiktok.com"):h.endsWith(".youtube.com")||h.equals(".youtu.be"))){
                 problem("Link ke-"+(n+1)+" harus berupa link HTTPS "+platform()+".");return;
             }
         }
         error.setVisibility(View.GONE);
-        String folder=platform()+(format.right?"-MP3-":"-MP4-")+
+        String folder=platform()+(format.index==1?"-MP3-":"-MP4-")+
             new java.text.SimpleDateFormat("yyyyMMdd-HHmmss-SSS",Locale.US).format(new Date());
         action.setEnabled(false);
         try{
@@ -240,10 +285,12 @@ public class Main extends GlassScreen {
     }
 
     class LiveRow {
-        final Downloads.Transfer transfer;
+        final Transfer transfer;
         final TextView status;
         final ProgressBar bar;
-        LiveRow(LinearLayout parent,Downloads.Transfer task){
+        final ImageButton cancel;
+        LiveRow(LinearLayout line,LinearLayout parent,Transfer task,int number){
+            cancel=tool(line,R.drawable.close,"Batalkan link "+number,v->Downloads.cancel(task));
             transfer=task;
             status=add(parent,text("",14,BLUE,medium),5);
             bar=add(parent,new ProgressBar(Main.this,null,android.R.attr.progressBarStyleHorizontal),3);
@@ -255,13 +302,19 @@ public class Main extends GlassScreen {
             String s=progressText(transfer);
             if(s.contentEquals(status.getText()))return;
             status.setText(s);
+            if(transfer.cancelled()){
+                cancel.setVisibility(View.INVISIBLE);
+                bar.setVisibility(View.GONE);
+                return;
+            }
             int percent=transfer.percent;
             bar.setVisibility("Menunggu".equals(s)?View.GONE:View.VISIBLE);
             bar.setIndeterminate(percent<0&&ValueAnimator.areAnimatorsEnabled());
             if(percent>=0)bar.setProgress(percent,ValueAnimator.areAnimatorsEnabled());
         }
     }
-    String progressText(Downloads.Transfer t){
+    String progressText(Transfer t){
+        if(t.cancelled())return "Menunggu".equals(t.phase)?"Dibatalkan":"Membatalkan…";
         int n=t.percent;
         return t.phase+(n>=0?"  "+n+"%":"");
     }
@@ -271,7 +324,13 @@ public class Main extends GlassScreen {
             int total=Downloads.batch.length;
             String s=total==1?progressText(Downloads.batch[0]):"Diproses  "+Downloads.done+" / "+total;
             if(!s.contentEquals(go.getText()))go.setText(s);
-            for(LiveRow r:live)r.update();
+            boolean canCancel=false;
+            for(LiveRow r:live){
+                r.update();
+                if(!r.transfer.cancelled())canCancel=true;
+            }
+            cancelBatch.setEnabled(canCancel);
+            cancelBatch.setText(!canCancel?"Membatalkan…":total==1?"Batalkan unduhan":"Batalkan semua");
             page.postDelayed(this,220);
         }
     };
@@ -281,15 +340,12 @@ public class Main extends GlassScreen {
         boolean running=Downloads.active;
         boolean motion=ValueAnimator.areAnimatorsEnabled();
         action.setEnabled(!running);
+        cancelBatch.setVisibility(running?View.VISIBLE:View.GONE);
         busy.setVisibility(running&&motion?View.VISIBLE:View.GONE);
         if(running){
             go.setCompoundDrawables(null,null,null,null);
             pad(go,8,0);
-        }else{
-            pad(go,0,0);
-            leading(go,R.drawable.download,23,WHITE);
-            go.setText("Unduh sekarang");
-        }
+        }else idleAction();
         clear.setVisibility(data.length()>0&&!running?View.VISIBLE:View.GONE);
         list.removeAllViews();live.clear();
         if(data.length()==0){
@@ -321,10 +377,10 @@ public class Main extends GlassScreen {
         TextView title=add(body,text(name.isEmpty()?url:name.replace('_',' '),15,INK,medium),0);
         title.setSingleLine();title.setEllipsize(TextUtils.TruncateAt.MIDDLE);
         String meta=(audio?"MP3":"MP4")+"  ·  "+item.optString("quality");
-        if(!pending)meta+="  ·  "+(success?"Selesai":state.startsWith("Gagal")?"Gagal":"Terputus");
+        if(!pending)meta+="  ·  "+(success?"Selesai":state.startsWith("Gagal")?"Gagal":state.equals("Dibatalkan")?state:"Terputus");
         add(body,text(meta,13,pending||success?SUB:0xff91213c,null),4);
         if(pending){
-            live.add(new LiveRow(body,Downloads.batch[index-Downloads.first]));
+            live.add(new LiveRow(line,body,Downloads.batch[index-Downloads.first],index-Downloads.first+1));
         }else{
             ImageView next=put(line,new ImageView(this),22,22,0,0);
             next.setImageDrawable(icon(success?R.drawable.open:R.drawable.retry,22,BLUE));
@@ -334,10 +390,10 @@ public class Main extends GlassScreen {
                     try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(uri)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));}
                     catch(Exception e){Toast.makeText(this,"File tidak bisa dibuka",Toast.LENGTH_SHORT).show();}
                 }else{
-                    source.select(tt);format.select(audio);parallel.setChecked(false);
+                    source.select(tt?1:0);format.select(audio?1:0);parallel.setChecked(false);
                     int q=Arrays.asList(audio?AUDIO:VIDEO).indexOf(item.optString("quality"));
                     if(q>=0){if(audio)audioIndex=q;else videoIndex=q;}
-                    quality.setText(selected());hint();input.setText(url);
+                    quality.setText(selected());mode();input.setText(url);
                     if(state.startsWith("Gagal"))problem(state);
                     scroll.smoothScrollTo(0,0);
                 }
@@ -351,7 +407,7 @@ public class Main extends GlassScreen {
     }
     @Override protected void onSaveInstanceState(Bundle state){
         super.onSaveInstanceState(state);
-        state.putBoolean("tt",source.right);state.putBoolean("audio",format.right);
+        state.putInt("source",source.index);state.putInt("format",format.index);
         state.putBoolean("parallel",parallel.isChecked());
         state.putInt("a",audioIndex);state.putInt("v",videoIndex);
         state.putString("input",input.getText().toString());state.putInt("scroll",scroll.getScrollY());
