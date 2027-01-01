@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="Arus untuk YouTube, TikTok, dan Instagram di Android" width="100%">
+  <img src="docs/banner.svg" alt="Arus untuk YouTube, TikTok, Instagram, dan Facebook di Android" width="100%">
 </p>
 
 <h1 align="center">Arus Downloader</h1>
@@ -10,13 +10,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Hiro778/arus-downloader/releases/download/v1.3/Arus-1.3-arm64.apk"><img src="https://img.shields.io/badge/Unduh_APK-v1.3-2055dd?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Unduh APK Arus 1.3 untuk Android ARM64"></a>
+  <a href="https://github.com/Hiro778/arus-downloader/releases/download/v1.4/Arus-1.4-arm64.apk"><img src="https://img.shields.io/badge/Unduh_APK-v1.4-2055dd?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Unduh APK Arus 1.4 untuk Android ARM64"></a>
   <br>
-  <a href="https://github.com/Hiro778/arus-downloader/releases/tag/v1.3">Catatan rilis dan SHA-256</a>
+  <a href="https://github.com/Hiro778/arus-downloader/releases/tag/v1.4">Catatan rilis dan SHA-256</a>
 </p>
 
 <p align="center">
-  <a href="build.gradle"><img alt="Versi aplikasi 1.3" src="https://img.shields.io/badge/versi-1.3-2055dd"></a>
+  <a href="build.gradle"><img alt="Versi aplikasi 1.4" src="https://img.shields.io/badge/versi-1.4-2055dd"></a>
   <img alt="Android 10 ke atas" src="https://img.shields.io/badge/Android-10%2B-168358?logo=android&amp;logoColor=white">
   <img alt="ARM64" src="https://img.shields.io/badge/ABI-arm64--v8a-3157aa">
   <a href="https://github.com/Hiro778/arus-downloader/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Hiro778/arus-downloader?style=flat"></a>
@@ -26,6 +26,7 @@
 
 <p align="center">
   <a href="#cara-pakai">Cara pakai</a> ·
+  <a href="#facebook">Facebook</a> ·
   <a href="#instagram">Instagram</a> ·
   <a href="#mode-paralel">Mode paralel</a> ·
   <a href="#membatalkan-unduhan">Pembatalan</a> ·
@@ -39,9 +40,9 @@
 
 <img src="docs/beranda.png" align="right" width="235" alt="Beranda Arus 1.1 dengan YouTube dan MP4 terpilih, mode paralel, serta riwayat kosong">
 
-Arus berjalan di perangkat **Android 10 atau lebih baru** dengan prosesor **ARM64**. [Unduh APK Arus 1.3](https://github.com/Hiro778/arus-downloader/releases/download/v1.3/Arus-1.3-arm64.apk), buka file yang diunduh, lalu ketuk **Instal**.
+Arus berjalan di perangkat **Android 10 atau lebih baru** dengan prosesor **ARM64**. [Unduh APK Arus 1.4](https://github.com/Hiro778/arus-downloader/releases/download/v1.4/Arus-1.4-arm64.apk), buka file yang diunduh, lalu ketuk **Instal**.
 
-1. Salin link video dari YouTube, TikTok, atau Instagram.
+1. Salin link video dari YouTube, TikTok, Instagram, atau Facebook.
 2. Buka Arus, pilih platform yang sesuai, lalu ketuk **Tempel**.
 3. Pilih **MP4** untuk video atau **MP3** untuk audio.
 4. Ketuk **Kualitas** dan pilih resolusi atau bitrate.
@@ -59,6 +60,14 @@ Resolusi akhir mengikuti pilihan yang tersedia di sumber. Bitrate MP3 menentukan
 Untuk video, Arus memilih versi tanpa watermark jika tersedia. Watermark yang sudah tertanam di gambar bisa tetap terlihat.
 
 <br clear="both">
+
+## Facebook
+
+Pilih **Facebook** dan tempel link Reel, Watch, atau postingan video publik. Pilih **MP4** untuk menyimpan video atau **MP3** untuk audionya. Atur kualitas, lalu ketuk **Unduh sekarang**.
+
+Arus menerima link langsung serta link berbagi seperti `fb.watch`, `facebook.com/share/r/` dan `facebook.com/share/v/`. Jika link berbagi gagal, buka videonya di browser lalu salin alamat langsung. Link profil, video privat, dan konten yang perlu login tidak didukung.
+
+Untuk beberapa video, aktifkan **Mode paralel** dan masukkan satu link Facebook per baris. Tekan **×** di samping satu link untuk membatalkannya tanpa menghentikan unduhan lain.
 
 ## Instagram
 
@@ -151,4 +160,4 @@ Kode asli Arus Downloader menggunakan [lisensi MIT](LICENSE) © 2026 [Hiro778](h
 
 [yt-dlp](https://github.com/yt-dlp/yt-dlp), [youtubedl-android](https://github.com/JunkFood02/youtubedl-android), [FFmpeg](https://ffmpeg.org/) dan komponen pihak ketiga lainnya mengikuti lisensi masing-masing.
 
-Gunakan Arus untuk konten milikmu atau yang diizinkan untuk diunduh. Arus merupakan proyek independen yang tidak berafiliasi dengan YouTube, TikTok, Spotify, atau Instagram.
+Gunakan Arus untuk konten milikmu atau yang diizinkan untuk diunduh. Arus merupakan proyek independen yang tidak berafiliasi dengan YouTube, TikTok, Spotify, Instagram, atau Facebook.
