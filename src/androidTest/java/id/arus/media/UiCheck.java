@@ -37,6 +37,13 @@ public class UiCheck extends Instrumentation {
                 m.input.setText("https://www.instagram.com/akun/");
                 m.start();
                 require(m.error.getVisibility()==View.VISIBLE,"reject profile");
+                m.source.tabs[4].performClick();
+                require(m.platform().equals("Facebook")&&m.options.getVisibility()==View.VISIBLE
+                        &&m.multi.getVisibility()==View.VISIBLE,"Facebook controls");
+                require(Main.sourceForFolder("Facebook-MP4-123")==4,"Facebook history");
+                m.input.setText("https://www.facebook.com/akun/");
+                m.start();
+                require(m.error.getVisibility()==View.VISIBLE,"reject Facebook profile");
                 m.source.tabs[1].performClick();
                 m.format.tabs[1].performClick();
                 m.parallel.setChecked(true);

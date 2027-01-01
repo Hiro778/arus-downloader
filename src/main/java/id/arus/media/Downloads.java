@@ -94,14 +94,18 @@ public class Downloads extends Service {
     }
     File download(String url,String number,String q,File dir,Transfer task)throws Exception{
         Instagram ig=Instagram.parse(url);
-        if(ig!=null)ig=ig.resolve(task);
+        Facebook fb=Facebook.parse(url);
+        if(ig!=null){
+            ig=ig.resolve(task);
+            url=ig.link;
+        }else if(fb!=null)url=fb.resolve(task);
         task.check();
         YoutubeDL engine=YoutubeDL.getInstance();
         engine.init(this);
         FFmpeg.INSTANCE.init(this);
         boolean audio=q.endsWith("kbps");
-        YoutubeDLRequest r=new YoutubeDLRequest(ig==null?url:ig.link);
-        if(ig!=null)r.addOption("--playlist-items",ig.index);
+        YoutubeDLRequest r=new YoutubeDLRequest(url);
+        if(ig!=null||fb!=null)r.addOption("--playlist-items",ig!=null?ig.index:"1");
         r.addOption("--no-playlist");
         r.addOption("--newline");
         r.addOption("--socket-timeout","25");

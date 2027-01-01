@@ -40,6 +40,28 @@ public class TransferCheck {
                 "https://www.instagram.com/stories/username/123","http://instagram.com/p/foo"}){
             check(Instagram.parse(invalid)==null,"reject "+invalid);
         }
+        String watch="https://www.facebook.com/watch/?v=123456";
+        for(String link:new String[]{"https://m.facebook.com/watch/?ref=sharing&v=123456",
+                "https://www.facebook.com/channel/videos/123456/?mibextid=abc",
+                "https://facebook.com/channel/videos/title/123456",
+                "https://web.facebook.com/video.php?video_id=123456",
+                "https://www.facebook.com/watch/live/?v=123456"}){
+            check(Facebook.parse(link).link.equals(watch),"video URL "+link);
+        }
+        check(Facebook.parse("https://facebook.com/reel/123456/?s=abc").link
+                .equals("https://www.facebook.com/reel/123456"),"Facebook Reel");
+        check(Facebook.parse("https://www.facebook.com/page/posts/pfbid123ABC/")!=null,"video post");
+        for(String link:new String[]{"https://www.facebook.com/share/r/abc-123/",
+                "https://m.facebook.com/share/v/abc123/?ref=share","https://fb.watch/aB_123/"}){
+            check(Facebook.parse(link).share,"short link "+link);
+        }
+        for(String link:new String[]{"https://www.facebook.com/user/","https://facebook.com/watch/",
+                "https://facebook.com/reel/invalid","https://www.facebook.com/watch/?notv=123456",
+                "https://fb.watch.evil.example/abc","https://facebook.com.evil.example/reel/123",
+                "https://facebook.com@fake.example/watch/?v=123456","https://www.facebook.com:9999/reel/123",
+                "https://www.facebook.com/login/","http://facebook.com/reel/123"}){
+            check(Facebook.parse(link)==null,"reject "+link);
+        }
         Transfer[] tasks=new Transfer[10];
         for(int i=0;i<tasks.length;i++)tasks[i]=new Transfer();
         for(int i=0;i<3;i++)tasks[i].beginProcess();
@@ -68,6 +90,6 @@ public class TransferCheck {
         check(!tasks[0].cancelled(),"completed file retained");
         for(int i=1;i<10;i++)mustCancel(tasks[i]::check);
         mustCancel(tasks[2]::beginPublish);
-        System.out.println("PASS - Instagram and Spotify links, queue, single, bulk, copy and final commit");
+        System.out.println("PASS - Facebook, Instagram and Spotify links, queue, single, bulk, copy and final commit");
     }
 }

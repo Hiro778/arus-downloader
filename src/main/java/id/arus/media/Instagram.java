@@ -1,7 +1,6 @@
 package id.arus.media;
 
 import java.io.IOException;
-import java.net.HttpURLConnection;
 import java.net.URI;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -36,17 +35,9 @@ final class Instagram {
     Instagram resolve(Transfer task)throws IOException{
         Instagram current=this;
         for(int n=0;n<3&&current!=null&&current.share;n++){
-            task.check();
-            URI url=URI.create(current.link);
-            HttpURLConnection c=(HttpURLConnection)url.toURL().openConnection();
-            c.setInstanceFollowRedirects(false);
-            c.setConnectTimeout(7000);c.setReadTimeout(7000);
-            try{
-                int status=c.getResponseCode();
-                String location=c.getHeaderField("Location");
-                if(status<300||status>=400||location==null)break;
-                current=parse(url.resolve(location).toString());
-            }finally{c.disconnect();}
+            String next=ShareLink.redirect(current.link,task);
+            if(next==null)break;
+            current=parse(next);
         }
         task.check();
         if(current==null||current.share)throw new IOException("Gunakan link langsung Reel atau postingan video publik.");

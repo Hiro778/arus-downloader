@@ -131,8 +131,8 @@ abstract class GlassScreen extends Activity {
             tint.setBounds(0,0,getWidth(),getHeight());tint.draw(c);
         }
     }
-    static final String[] SOURCES={"YouTube","TikTok","Spotify","Instagram"};
-    static final int[] SOURCE_ICONS={R.drawable.youtube,R.drawable.tiktok,R.drawable.spotify,R.drawable.instagram};
+    static final String[] SOURCES={"YouTube","TikTok","Spotify","Instagram","Facebook"};
+    static final int[] SOURCE_ICONS={R.drawable.youtube,R.drawable.tiktok,R.drawable.spotify,R.drawable.instagram,R.drawable.facebook};
     class Segments extends FrameLayout {
         final View thumb;
         final LinearLayout[] tabs;
@@ -146,6 +146,8 @@ abstract class GlassScreen extends Activity {
             tabs=new LinearLayout[names.length];
             android.content.res.Configuration screen=getResources().getConfiguration();
             boolean compact=screen.screenWidthDp<386||screen.fontScale>1.05f;
+            String[] labels=source&&((screen.screenWidthDp-72)/screen.fontScale<303)
+                ?new String[]{"YT","TikTok","Spotify","IG","FB"}:names;
             setBackground(shape(25,0x1e183872,0x22ffffff));
             thumb=new View(GlassScreen.this);
             surface(thumb,22,0xfaffffff);
@@ -157,13 +159,13 @@ abstract class GlassScreen extends Activity {
                 LinearLayout t=tabs[n]=put(choices,new LinearLayout(GlassScreen.this),0,MATCH_PARENT,1,0);
                 t.setGravity(Gravity.CENTER);t.setMinimumHeight(dp(source?68:48));
                 pad(t,2,source?8:10);
-                TextView title=put(t,text(names[n],source?(compact?11:13):14,INK,medium),WRAP_CONTENT,WRAP_CONTENT,0,0);
+                TextView title=put(t,text(labels[n],source?(compact?11:12):14,INK,medium),WRAP_CONTENT,WRAP_CONTENT,0,0);
                 title.setGravity(Gravity.CENTER);
                 if(source){
                     title.setCompoundDrawables(null,icon(icons[n],22,0),null,null);
                     title.setCompoundDrawablePadding(dp(4));
-                    title.setSingleLine(true);
-                    title.setAutoSizeTextTypeUniformWithConfiguration(10,compact?12:13,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+                    title.setMaxLines(1);
+                    title.setAutoSizeTextTypeUniformWithConfiguration(10,12,1,android.util.TypedValue.COMPLEX_UNIT_SP);
                     t.setContentDescription(names[n]);
                 }else if(!compact){
                     leading(title,icons[n],17,INK);
