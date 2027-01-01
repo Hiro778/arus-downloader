@@ -10,6 +10,12 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Hiro778/arus-downloader/releases/download/v1.1/Arus-1.1-arm64.apk"><img src="https://img.shields.io/badge/Unduh_APK-v1.1-2055dd?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Unduh APK Arus 1.1 untuk Android ARM64"></a>
+  <br>
+  <a href="https://github.com/Hiro778/arus-downloader/releases/tag/v1.1">Catatan rilis dan SHA-256</a>
+</p>
+
+<p align="center">
   <a href="build.gradle"><img alt="Versi aplikasi 1.1" src="https://img.shields.io/badge/versi-1.1-2055dd"></a>
   <img alt="Android 10 ke atas" src="https://img.shields.io/badge/Android-10%2B-168358?logo=android&amp;logoColor=white">
   <img alt="ARM64" src="https://img.shields.io/badge/ABI-arm64--v8a-3157aa">
@@ -30,7 +36,7 @@
 
 <img src="docs/beranda.png" align="right" width="235" alt="Beranda Arus dengan YouTube dan MP4 terpilih, mode paralel, serta riwayat kosong">
 
-Arus berjalan di perangkat **Android 10 atau lebih baru** dengan prosesor **ARM64**. Jika belum punya APK, ikuti [panduan build](#membuat-apk).
+Arus berjalan di perangkat **Android 10 atau lebih baru** dengan prosesor **ARM64**. [Unduh APK Arus 1.1](https://github.com/Hiro778/arus-downloader/releases/download/v1.1/Arus-1.1-arm64.apk), buka file yang diunduh, lalu ketuk **Instal**.
 
 1. Salin link video dari YouTube atau TikTok.
 2. Buka Arus, pilih platform yang sesuai, lalu ketuk **Tempel**.
